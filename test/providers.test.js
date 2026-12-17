@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { asFolder, normalizeConfig, formatBytes, baseName, shottrCanEdit, editedKey, mimeOf, s3Complete, s3 } = require('../src/providers');
+const { asFolder, normalizeConfig, formatBytes, baseName, shottrCanEdit, mimeOf, s3Complete, s3 } = require('../src/providers');
 
 test('asFolder gives "" or exactly one trailing slash', () => {
   assert.equal(asFolder(''), '');
@@ -44,14 +44,6 @@ test('s3.list splits one folder level into subfolders and files across pages', a
   assert.deepEqual(r.shots.map((s) => s.name), ['new.png', 'old.png']);
   assert.equal(r.shots[0].detail, '2.0 KB');
   assert.match(r.shots[0].link, /^https:\/\/shots-bkt\.s3\.ap-southeast-1\.amazonaws\.com\/shottr\/new\.png\?.*X-Amz-Signature=/);
-});
-
-test('editedKey sits next to the original as a timestamped PNG', () => {
-  const at = new Date('2026-12-17T06:31:05Z');
-  assert.equal(editedKey('shottr/mac/SCR-1.jpg', at), 'shottr/mac/SCR-1-edited-20261217-063105.png');
-  assert.equal(editedKey('noext', at), 'noext-edited-20261217-063105.png');
-  assert.equal(editedKey('a.b/c', at), 'a.b/c-edited-20261217-063105.png');
-  assert.equal(editedKey('x/anim.gif', at, 'gif'), 'x/anim-edited-20261217-063105.gif');
 });
 
 test('shottrCanEdit matches the types Shottr registers for', () => {

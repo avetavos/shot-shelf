@@ -13,14 +13,10 @@ Shottr Shelf is that missing shelf.
 - **Folder browsing.** Walk the bucket one folder at a time, with breadcrumbs. Shottr puts each
   Mac's uploads in its own subfolder, so this view stays tidy. Newest images come first.
 - **Preview.** Click a thumbnail for a large view, use ← → to step through the folder, and Esc to close.
-- **Share.** Copy a presigned link (valid up to 7 days) or open the image in your browser. The
-  bucket can stay private.
+- **Copy.** Copy the image itself to the clipboard, ready to paste anywhere, or copy a presigned
+  link (valid up to 7 days) so the bucket can stay private. You can also open the image in your browser.
 - **Delete.** Every delete asks you to confirm first.
-- **Edit in Shottr.**
-  1. The image opens in Shottr's own editor.
-  2. When you're done, press ⌘C in Shottr (or ⌘S).
-  3. Pick **Overwrite original** or **Save as new copy**. Shottr Shelf shows the image in the
-     confirmation before it uploads anything.
+- **Edit in Shottr.** Opens the image in Shottr's own editor (PNG, JPEG and GIF).
 - **Any S3-compatible storage.** Amazon S3, Cloudflare R2, Backblaze B2, MinIO and others.
 - **Secrets stay local.** Credentials are encrypted with the macOS Keychain (Electron `safeStorage`)
   and never leave your Mac except to talk to your storage endpoint.
@@ -79,12 +75,11 @@ differ:
 
 ## Things to know
 
-- **Overwriting can't be undone** unless you turn on
+- **Deleting can't be undone** unless you turn on
   [S3 Versioning](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html) for the
   bucket.
-- **Overwriting a JPEG re-encodes it** at quality 90.
-- **GIFs can only be saved as a new copy.** An edit comes back as a still image, so it can't
-  replace a GIF.
+- **Edits stay in Shottr.** Shottr Shelf doesn't upload edited images back to S3. Use Shottr's own
+  upload (⌘E) if you want the edited version in the bucket.
 - **Links expire.** A copied link stays valid for up to 7 days from when the folder was loaded.
 
 ## Development

@@ -47,21 +47,13 @@
       <h2 id="preview-name"></h2>
       <span class="spacer"></span>
       <button type="button" id="pv-edit" class="primary">Edit in Shottr</button>
+      <button type="button" id="pv-copy-image">Copy image</button>
       <button type="button" id="pv-copy">Copy link</button>
       <button type="button" id="pv-open">Open in browser</button>
       <button type="button" id="pv-close" title="Close (Esc)">Close</button>
     </div>
     <img id="preview-img" alt="">
   </dialog>
-
-  <div id="editbar" class="editbar" popover="manual" role="region" aria-label="Editing in Shottr">
-    <p id="editbar-text"></p>
-    <div class="actions">
-      <button type="button" id="eb-cancel">Done, don't save</button>
-      <button type="button" id="eb-overwrite" class="danger">Overwrite original</button>
-      <button type="button" id="eb-new" class="primary">Save as new copy</button>
-    </div>
-  </div>
 
   <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
   <script src="renderer.js"></script>

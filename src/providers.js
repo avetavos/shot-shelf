@@ -43,12 +43,6 @@ const baseName = (key) => key.replace(/\/$/, '').split('/').pop();
 /** Shottr registers as an editor for exactly these types (its Info.plist CFBundleDocumentTypes). */
 const shottrCanEdit = (key) => /\.(png|jpe?g|gif)$/i.test(key);
 
-/** 'a/shot.jpg' → 'a/shot-edited-20261217-063100.png' (UTC stamp; ext is the edited image's format). */
-function editedKey(key, date = new Date(), ext = 'png') {
-  const stamp = date.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
-  return `${key.replace(/\.[^./]+$/, '')}-edited-${stamp}.${ext}`;
-}
-
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif' };
 const mimeOf = (name) => MIME[name.split('.').pop().toLowerCase()] ?? 'application/octet-stream';
 
@@ -103,4 +97,4 @@ const s3 = {
   },
 };
 
-module.exports = { EMPTY_CONFIG, LINK_LIFETIME, asFolder, normalizeConfig, formatBytes, baseName, shottrCanEdit, editedKey, mimeOf, s3Complete, s3 };
+module.exports = { EMPTY_CONFIG, LINK_LIFETIME, asFolder, normalizeConfig, formatBytes, baseName, shottrCanEdit, mimeOf, s3Complete, s3 };

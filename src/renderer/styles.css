@@ -105,8 +105,20 @@ dialog.preview[open] { display: flex; }
 .thumb img.broken { visibility: hidden; }
 .card h2 { margin: 4px 0 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta { margin: 0; color: var(--muted); font-size: 12px; }
-.card-actions { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
-.card-actions button { padding: 2px 8px; font-size: 12px; }
+.card-actions { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-btn:hover:not(:disabled) { background: var(--bg); border-color: var(--line); color: var(--text); }
+.icon-btn.danger:hover:not(:disabled) { color: var(--danger); }
+.icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 dialog {
   width: min(460px, 90vw);
@@ -131,20 +143,6 @@ input {
   min-width: 0;
 }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
-
-.editbar {
-  position: fixed;
-  inset: auto 16px 16px auto;
-  margin: 0;
-  width: min(440px, calc(100vw - 32px));
-  padding: 12px 14px;
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
-}
-.editbar p { margin: 0 0 10px; }
 
 .toast {
   position: fixed;

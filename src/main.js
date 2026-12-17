@@ -1,27 +1,14 @@
-const { app, BrowserWindow, ipcMain, dialog, clipboard, nativeImage, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, clipboard, ClipboardItem, nativeImage, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
-const { createHash } = require('node:crypto');
 const { rmSync } = require('node:fs');
 const config = require('./config');
-const { EMPTY_CONFIG, asFolder, normalizeConfig, shottrCanEdit, editedKey, mimeOf, baseName, s3Complete, s3 } = require('./providers');
+const { EMPTY_CONFIG, asFolder, normalizeConfig, shottrCanEdit, mimeOf, s3Complete, s3 } = require('./providers');
 
 let current = structuredClone(EMPTY_CONFIG);
-let editing = null; // { key, s3, file, mtimeMs, clipHash } for the image currently open in Shottr
 const tempDirs = [];
-
-/** The clipboard image as PNG bytes, or null. Electron 45's clipboard is async and W3C-style (no readImage). */
-async function clipboardPng() {
-  for (const item of await clipboard.read()) {
-    if (item.types.includes('image/png')) return Buffer.from(await (await item.getType('image/png')).arrayBuffer());
-  }
-  return null;
-}
-
-/** Fingerprint of the clipboard image, so a save can tell a fresh ⌘C from whatever was there before. */
-const fingerprint = (png) => (png ? createHash('sha256').update(png).digest('hex') : '');
 
 /** Requests from the renderer may only touch keys under the configured root prefix. */
 function insideRoot(key) {
@@ -79,68 +66,22 @@ ipcMain.handle('shot:edit', async (_e, id) => {
   tempDirs.push(dir);
   const file = path.join(dir, path.basename(key));
   await fs.writeFile(file, await s3.download(c, key));
-  const next = { key, s3: c, file, mtimeMs: (await fs.stat(file)).mtimeMs, clipHash: fingerprint(await clipboardPng()) };
   try {
     await promisify(execFile)('open', ['-a', 'Shottr', file]);
   } catch {
     throw new Error('Could not open Shottr. Is it installed in /Applications?');
   }
-  editing = next; // only once Shottr really has it, so a failed open leaves an earlier edit intact
 });
 
-/** The edited image: Shottr's own save into the temp file if there was one (⌘S), else the clipboard (⌘C). */
-async function editedImage(edit) {
-  const stat = await fs.stat(edit.file).catch(() => null);
-  if (stat && stat.mtimeMs !== edit.mtimeMs) return { bytes: await fs.readFile(edit.file), type: mimeOf(edit.file) };
-  const png = await clipboardPng();
-  if (!png) throw new Error('No edited image found. In Shottr, press ⌘C to copy the result first.');
-  if (fingerprint(png) === edit.clipHash) {
-    throw new Error('The clipboard still holds the image from before you started editing. In Shottr, press ⌘C first.');
-  }
-  return { bytes: png, type: 'image/png' };
-}
-
-/** Upload the edited image (taken from the clipboard) over the original or as a new file. Returns the key, or null if cancelled. */
-ipcMain.handle('shot:save-edit', async (e, mode) => {
-  const edit = editing;
-  if (!edit) throw new Error('Nothing is being edited');
-  // The save must land where the edit came from: refuse if bucket, keys or endpoint changed meanwhile.
-  if (JSON.stringify(edit.s3) !== JSON.stringify(current.s3)) {
-    throw new Error('S3 settings changed since this edit started. Start the edit again.');
-  }
-  const c = edit.s3;
-  const key = insideRoot(edit.key);
-  const src = await editedImage(edit);
-  const img = nativeImage.createFromBuffer(src.bytes);
-  const overwrite = mode === 'overwrite';
-  const original = mimeOf(key);
-  let body = src.bytes;
-  let type = src.type;
-  if (overwrite && type !== original) {
-    if (original !== 'image/jpeg') throw new Error(`Can't overwrite a ${original} with a ${type}. Save it as a new copy instead.`);
-    body = img.toJPEG(90); // keep the original's format when replacing it
-    type = original;
-  }
-  const target = overwrite ? key : editedKey(key, new Date(), type === 'image/jpeg' ? 'jpg' : type.split('/')[1]);
-  const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender), {
-    type: 'question',
-    ...(img.isEmpty() ? {} : { icon: img.resize({ width: 256 }) }),
-    buttons: [overwrite ? 'Overwrite' : 'Save', 'Cancel'],
-    defaultId: 1,
-    cancelId: 1,
-    message: overwrite ? `Overwrite ${baseName(key)} with this image?` : `Save this image as ${baseName(target)}?`,
-    detail: overwrite
-      ? `The original in bucket ${c.bucket} will be replaced. This can't be undone.`
-      : `It goes next to the original, in ${key.slice(0, key.lastIndexOf('/') + 1) || 'the bucket root'}.`,
-  });
-  if (response !== 0) return null;
-  await s3.upload(c, target, body, type);
-  if (editing === edit) editing = null;
-  return target;
-});
-
-ipcMain.handle('shot:cancel-edit', () => {
-  editing = null;
+/** Put the image itself on the clipboard (as PNG, which macOS also offers to other apps as TIFF/JPEG). */
+ipcMain.handle('shot:copy-image', async (_e, id) => {
+  const c = current.s3;
+  if (!s3Complete(c)) throw new Error('S3 is not set up');
+  const key = insideRoot(id);
+  const bytes = await s3.download(c, key);
+  const png = mimeOf(key) === 'image/png' ? bytes : nativeImage.createFromBuffer(bytes).toPNG();
+  if (!png.length) throw new Error("This file can't be copied as an image");
+  await clipboard.write([new ClipboardItem({ 'image/png': new Blob([png], { type: 'image/png' }) })]);
 });
 
 ipcMain.handle('link:copy', (_e, url) => clipboard.writeText(webLink(url)));

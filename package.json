@@ -1,6 +1,6 @@
 {
   "name": "shottr-shelf",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Browse and manage screenshots uploaded by Shottr (S3)",
   "main": "src/main.js",

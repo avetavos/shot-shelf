@@ -6,7 +6,6 @@ const S3_FIELDS = ['accessKey', 'secretKey', 'bucket', 'region', 'prefix', 'endp
 let folder = ''; // '' means the configured root folder
 let shots = []; // images in the current folder, in grid order (for preview ← →)
 let previewed = null; // the shot shown in the preview (an object, so list changes can't retarget it)
-let editingShot = null;
 const EDITABLE = /\.(png|jpe?g|gif)$/i; // mirrors shottrCanEdit in providers.js
 let loadSeq = 0;
 
@@ -74,8 +73,7 @@ async function editInShottr(shot, button) {
   button.disabled = true;
   try {
     await api.edit(shot.id);
-    preview.close(); // a modal preview would make the edit bar unclickable
-    showEditBar(shot);
+    toast('Opened in Shottr');
   } catch (e) {
     toast(`Couldn't open in Shottr: ${cleanError(e)}`);
   } finally {
@@ -83,48 +81,40 @@ async function editInShottr(shot, button) {
   }
 }
 
-// ---- edit bar: bring the Shottr edit back into S3 ----
+// Icon paths adapted from Feather Icons (MIT), 24×24 stroke icons.
+const ICONS = {
+  edit: ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'],
+  copy: ['M11 9h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z',
+    'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'],
+  link: ['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71',
+    'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'],
+  trash: ['M3 6h18', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'],
+};
 
-const editbar = $('#editbar');
-
-function showEditBar(shot) {
-  editingShot = shot;
-  $('#editbar-text').textContent = `Editing ${shot.name} in Shottr. When you're done, press ⌘C (or ⌘S) in Shottr, then:`;
-  $('#eb-overwrite').disabled = /\.gif$/i.test(shot.id);
-  if (editbar.matches(':popover-open')) editbar.hidePopover();
-  editbar.showPopover();
+function iconButton(name, label, props = {}) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of ICONS[name]) {
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return h('button', { type: 'button', className: 'icon-btn', title: label, ariaLabel: label, ...props }, svg);
 }
 
-function hideEditBar() {
-  editingShot = null;
-  if (editbar.matches(':popover-open')) editbar.hidePopover();
-}
-
-async function saveEdit(mode) {
-  const buttons = editbar.querySelectorAll('button');
-  buttons.forEach((b) => { b.disabled = true; });
-  const shot = editingShot; // another Edit may start while this upload runs
+async function copyImage(shot, button) {
+  button.disabled = true;
   try {
-    const target = await api.saveEdit(mode);
-    if (target) {
-      if (editingShot === shot) hideEditBar();
-      toast(`Saved ${target.split('/').pop()}`);
-      reload();
-    }
+    await api.copyImage(shot.id);
+    toast('Image copied');
   } catch (e) {
-    toast(cleanError(e));
+    toast(`Couldn't copy image: ${cleanError(e)}`);
   } finally {
-    buttons.forEach((b) => { b.disabled = false; });
-    if (editingShot) $('#eb-overwrite').disabled = /\.gif$/i.test(editingShot.id);
+    button.disabled = false;
   }
 }
-
-$('#eb-overwrite').addEventListener('click', () => saveEdit('overwrite'));
-$('#eb-new').addEventListener('click', () => saveEdit('new'));
-$('#eb-cancel').addEventListener('click', () => {
-  api.cancelEdit();
-  hideEditBar();
-});
 
 async function copyLink(shot) {
   await api.copyLink(shot.link);
@@ -138,20 +128,17 @@ function shotCard(shot) {
 
   const thumb = h('button', { type: 'button', className: 'thumb', ariaLabel: `Preview ${shot.name}`,
     onclick: () => openPreview(shot) }, img);
-  const edit = h('button', { type: 'button', textContent: 'Edit', title: 'Edit in Shottr',
+  const edit = iconButton('edit', 'Edit in Shottr', {
     disabled: !EDITABLE.test(shot.id), onclick: () => editInShottr(shot, edit) });
-  const copy = h('button', {
-    type: 'button',
-    textContent: 'Copy link',
-    title: 'Temporary link, valid up to 7 days from when this folder was loaded',
-    onclick: () => copyLink(shot),
-  });
-  const del = h('button', { type: 'button', className: 'danger', textContent: 'Delete' });
+  const copyImg = iconButton('copy', 'Copy image', { onclick: () => copyImage(shot, copyImg) });
+  const copy = iconButton('link', 'Copy link (valid up to 7 days from when this folder was loaded)', {
+    onclick: () => copyLink(shot) });
+  const del = iconButton('trash', 'Delete', { className: 'icon-btn danger' });
   const el = h('article', { className: 'card' },
     thumb,
     h('h2', { textContent: shot.name, title: shot.id }),
     h('p', { className: 'meta', textContent: [when, shot.detail].filter(Boolean).join(' · ') }),
-    h('div', { className: 'card-actions' }, edit, copy, del));
+    h('div', { className: 'card-actions' }, edit, copyImg, copy, h('span', { className: 'spacer' }), del));
 
   del.addEventListener('click', async () => {
     del.disabled = true;
@@ -231,6 +218,7 @@ $('#pv-prev').addEventListener('click', () => step(-1));
 $('#pv-next').addEventListener('click', () => step(1));
 $('#pv-edit').addEventListener('click', () => editInShottr(previewed, $('#pv-edit')));
 $('#pv-copy').addEventListener('click', () => copyLink(previewed));
+$('#pv-copy-image').addEventListener('click', () => copyImage(previewed, $('#pv-copy-image')));
 $('#pv-open').addEventListener('click', () => api.openLink(previewed.link));
 $('#pv-close').addEventListener('click', () => preview.close());
 preview.addEventListener('close', () => {
