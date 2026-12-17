@@ -1,0 +1,18 @@
+{
+  "name": "shot-shelf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browse and manage screenshots uploaded by Shottr (S3)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@aws-sdk/s3-request-presigner": "^3.1192.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.1"
+  }
+}

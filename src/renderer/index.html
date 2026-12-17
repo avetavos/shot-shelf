@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https: http:; style-src 'self'">
+  <title>ShotShelf</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="toolbar">
+    <nav id="crumbs" class="crumbs" aria-label="Folder"></nav>
+    <span id="count" class="count" aria-live="polite"></span>
+    <span class="spacer"></span>
+    <button type="button" id="refresh" title="Refresh (⌘R)">Refresh</button>
+    <button type="button" id="open-settings">Settings</button>
+  </header>
+
+  <main>
+    <p id="status" class="status" role="status"></p>
+    <section id="grid" class="grid" aria-label="Folder contents"></section>
+  </main>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog">
+      <h2 id="settings-title">Settings</h2>
+      <fieldset>
+        <legend>S3 — same values as in Shottr</legend>
+        <label>Access key <input name="accessKey" autocomplete="off" spellcheck="false"></label>
+        <label>Secret key <input name="secretKey" type="password" autocomplete="off"></label>
+        <label>Bucket <input name="bucket" autocomplete="off" spellcheck="false"></label>
+        <label>Region <input name="region" autocomplete="off" spellcheck="false"></label>
+        <label>Root folder <input name="prefix" placeholder="Optional, e.g. shottr/" autocomplete="off" spellcheck="false"></label>
+        <label>Endpoint <input name="endpoint" placeholder="Empty for Amazon S3" autocomplete="off" spellcheck="false"></label>
+      </fieldset>
+      <p id="settings-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancel-settings">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="preview" class="preview" aria-labelledby="preview-name">
+    <div class="preview-bar">
+      <button type="button" id="pv-prev" aria-label="Previous image" title="Previous (←)">‹</button>
+      <button type="button" id="pv-next" aria-label="Next image" title="Next (→)">›</button>
+      <h2 id="preview-name"></h2>
+      <span class="spacer"></span>
+      <button type="button" id="pv-edit" class="primary">Edit in Shottr</button>
+      <button type="button" id="pv-copy">Copy link</button>
+      <button type="button" id="pv-open">Open in browser</button>
+      <button type="button" id="pv-close" title="Close (Esc)">Close</button>
+    </div>
+    <img id="preview-img" alt="">
+  </dialog>
+
+  <div id="editbar" class="editbar" popover="manual" role="region" aria-label="Editing in Shottr">
+    <p id="editbar-text"></p>
+    <div class="actions">
+      <button type="button" id="eb-cancel">Done, don't save</button>
+      <button type="button" id="eb-overwrite" class="danger">Overwrite original</button>
+      <button type="button" id="eb-new" class="primary">Save as new copy</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
