@@ -1,6 +1,6 @@
 {
-  "name": "shot-shelf",
-  "version": "0.1.0",
+  "name": "shottr-shelf",
+  "version": "0.2.0",
   "private": true,
   "description": "Browse and manage screenshots uploaded by Shottr (S3)",
   "main": "src/main.js",
@@ -17,12 +17,12 @@
     "electron": "^45.8.1",
     "electron-builder": "^26.18.0"
   },
-  "productName": "ShotShelf",
+  "productName": "Shottr Shelf",
   "author": "avetavos",
-  "repository": "github:avetavos/shot-shelf",
+  "repository": "github:avetavos/shottr-shelf",
   "build": {
-    "appId": "io.github.avetavos.shotshelf",
-    "productName": "ShotShelf",
+    "appId": "io.github.avetavos.shottrshelf",
+    "productName": "Shottr Shelf",
     "directories": {
       "output": "out",
       "buildResources": "build"
@@ -41,7 +41,9 @@
       "identity": "-"
     },
     "dmg": {
-      "title": "ShotShelf ${version}"
-    }
-  }
+      "title": "Shottr Shelf ${version}"
+    },
+    "artifactName": "Shottr-Shelf-${version}-${arch}.${ext}"
+  },
+  "license": "MIT"
 }

@@ -75,7 +75,7 @@ ipcMain.handle('shot:edit', async (_e, id) => {
   if (!s3Complete(c)) throw new Error('S3 is not set up');
   const key = insideRoot(id);
   if (!shottrCanEdit(key)) throw new Error('Shottr can only edit PNG, JPEG and GIF images');
-  const dir = await fs.mkdtemp(path.join(app.getPath('temp'), 'shotshelf-'));
+  const dir = await fs.mkdtemp(path.join(app.getPath('temp'), 'shottr-shelf-'));
   tempDirs.push(dir);
   const file = path.join(dir, path.basename(key));
   await fs.writeFile(file, await s3.download(c, key));
@@ -153,7 +153,7 @@ function createWindow() {
     height: 700,
     minWidth: 560,
     minHeight: 400,
-    title: 'ShotShelf',
+    title: 'Shottr Shelf',
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
