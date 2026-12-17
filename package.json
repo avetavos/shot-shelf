@@ -6,13 +6,42 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test"
+    "test": "node --test",
+    "dist": "electron-builder --mac --arm64 --publish never"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1192.0",
     "@aws-sdk/s3-request-presigner": "^3.1192.0"
   },
   "devDependencies": {
-    "electron": "^45.8.1"
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "ShotShelf",
+  "author": "avetavos",
+  "repository": "github:avetavos/shot-shelf",
+  "build": {
+    "appId": "io.github.avetavos.shotshelf",
+    "productName": "ShotShelf",
+    "directories": {
+      "output": "out",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.photography",
+      "icon": "build/icon.icns",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "identity": "-"
+    },
+    "dmg": {
+      "title": "ShotShelf ${version}"
+    }
   }
 }

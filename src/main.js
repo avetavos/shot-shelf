@@ -162,7 +162,7 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
-  app.dock?.setIcon(path.join(__dirname, '..', 'build', 'icon.png')); // dev runs; a packaged build uses icon.icns
+  if (!app.isPackaged) app.dock?.setIcon(path.join(__dirname, '..', 'build', 'icon.png')); // packaged builds use icon.icns
   try {
     current = await config.load();
   } catch (e) {
